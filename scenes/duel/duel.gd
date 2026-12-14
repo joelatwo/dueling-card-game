@@ -47,7 +47,7 @@ func _ready() -> void:
 	await DialogueBox.show_lines(self, "%s, %s" % [trainer["name"], trainer["title"]], str(trainer.get("portrait", "")), trainer.get("intro", []))
 	_banner("Duel!")
 	phase = Phase.PICK
-	_update_controls()
+	_render()  # rebuild the hand so its cards become clickable/draggable
 	if Game.autopilot:
 		_autoplay_pick()
 
@@ -193,6 +193,14 @@ func _render() -> void:
 	for c in state.hands[DuelState.NPC]:
 		enemy_hand_box.add_child(CardView.create(c, {"small": true, "mod": int(state.hand_mods.get(c.uid, 0))}))
 
+	_render_player_hand()
+	_render_timeline()
+	_render_slots()
+	_update_controls()
+
+
+## Hand cards are only clickable/draggable if built during the PICK phase.
+func _render_player_hand() -> void:
 	_clear(player_hand_box)
 	var compact: bool = state.hands[DuelState.PLAYER].size() > 5
 	for c in state.hands[DuelState.PLAYER]:
@@ -201,10 +209,6 @@ func _render() -> void:
 		var v := CardView.create(c, {"draggable": phase == Phase.PICK, "small": compact, "mod": int(state.hand_mods.get(c.uid, 0))})
 		v.pressed.connect(func(view): _select(view.card.uid))
 		player_hand_box.add_child(v)
-
-	_render_timeline()
-	_render_slots()
-	_update_controls()
 
 
 func _render_timeline(changed: Array = [], newest: int = -1) -> void:
@@ -361,6 +365,7 @@ func _on_play() -> void:
 		_end_duel()
 		return
 	phase = Phase.PICK
+	_render_player_hand()  # rebuild so the cards become clickable/draggable
 	_update_controls()
 	if Game.autopilot:
 		_autoplay_pick()

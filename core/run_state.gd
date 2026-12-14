@@ -208,11 +208,22 @@ static func _ints(a: Array) -> Array:
 static func _normalize_map(m: Dictionary) -> Dictionary:
 	if m.is_empty():
 		return {}
+	if str(m.get("kind", "")) != "hall":
+		return {}  # old branching-map save: the region is regenerated as a hall
+	var out: Dictionary = m.duplicate(true)
 	var nodes := []
 	for n in m.get("nodes", []):
 		var nn: Dictionary = n.duplicate()
-		for k in ["id", "floor", "col", "count"]:
+		for k in ["id", "x", "y"]:
 			nn[k] = int(n.get(k, 0))
-		nn["next"] = _ints(n.get("next", []))
 		nodes.append(nn)
-	return {"floors": int(m.get("floors", 0)), "nodes": nodes}
+	out["nodes"] = nodes
+	out["w"] = int(m.get("w", HallGenerator.W))
+	out["h"] = int(m.get("h", HallGenerator.H))
+	out["player"] = _ints(m.get("player", [HallGenerator.START.x, HallGenerator.START.y]))
+	out["facing"] = _ints(m.get("facing", [0, -1]))
+	var decor := []
+	for d in m.get("decor", []):
+		decor.append(_ints(d))
+	out["decor"] = decor
+	return out

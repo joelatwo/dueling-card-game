@@ -5,8 +5,8 @@
 | Influence | What we take from it |
 |---|---|
 | **Duel for Cardia** | The duel itself: simultaneous face-down plays, a visible row of past skirmishes, the *loser's* card ability triggering, and abilities that rewrite past or future skirmishes. |
-| **Slay the Spire** | The run: branching node maps, choose-1-of-3 card rewards, shops (Blitz-style free picks), rest sites, elites, events, passive run relics, permadeath, ascension-style difficulty. |
-| **Pokémon TCG (Game Boy)** | The world and its feel: themed regions with trainers and a master/leader, dialogue before duels, booster packs as rewards, a card album/collection, deck building between fights. |
+| **Slay the Spire** | The run: choose-1-of-3 card rewards, shops (Blitz-style free picks), rest sites, elites, events, passive run relics, permadeath, ascension-style difficulty. |
+| **Pokémon TCG (Game Boy)** | The world and its feel: each region is a building you walk around in, talking to NPCs; themed regions with trainers and a master/leader, dialogue before duels, booster packs as rewards, a card album/collection, deck building between fights. |
 
 > Use your own names, art and terminology for everything (e.g. "Warden" rather than "Gym Leader"). Borrow mechanics and structure, not identity.
 
@@ -92,8 +92,9 @@ These are open "TBD" items in `plan.md`. Each one is resolved here so implementa
 Title ─► New Run ─► Region select (world map, any order; difficulty scales with # cleared)
                          │
                          ▼
-              Region map (Slay the Spire-style branching nodes, ~8–10 floors)
-              Generated rooms: Trainer duel · Elite duel · Event · Shop · Rest · Leader (top)
+              Region hall (one walkable building, handheld-RPG style; layout generated per visit)
+              NPCs: 3 Trainers · 1 Elite (optional) · Merchant · Rest fountain · 2 Strangers (events)
+              Gate at the back opens after the 3 trainers → Warden
                          │
                          ▼ (defeat Leader → region relic + rare pack)
               4 regions cleared ─► Final Boss ─► Victory ─► Ascension +1
@@ -129,10 +130,10 @@ core/  (pure logic, no Nodes — unit-testable)
   DuelRules.gd        play, reveal, resolve, recompute, win check
   EffectResolver.gd   runs triggers in order, produces events for the view
   NpcAI.gd            chooses a card from DuelState (no peeking)
-  MapGenerator.gd     seeded node map per region
+  HallGenerator.gd    seeded hall layout per region (NPC placement, gate, pathfinding)
 scenes/
   duel/   DuelScene, CardView, HandView, SkirmishRowView, DeckView
-  run/    WorldMap, RegionMap, RewardScreen, Shop, Rest, Event, DeckEditor, PackOpening
+  run/    WorldMap, Hall, RewardScreen, Shop, Rest, Event, DeckEditor, PackOpening
   ui/     DialogueBox, TitleScreen, ResultScreen, Album
 tests/    gdUnit4 or GUT tests for core/
 ```
@@ -207,7 +208,7 @@ Each phase ends with something playable. Rough effort is for one part-time devel
 ### Phase 4 — Run loop: vertical slice ✅
 - [x] `Game` autoload (run, meta, saving, scene flow), seeded RNG everywhere (`RngUtil`).
 - [x] Title → New Run → starter deck (also Continue, Quick Duel, How to Play, Album).
-- [x] `MapGenerator`: 8 floors, branching, non-crossing paths; floor 0 trainers, rest before the Warden; at least one shop and elite.
+- [x] ~~`MapGenerator` branching node map~~ **Replaced (2026-12-14) by `HallGenerator` + `scenes/run/hall.tscn`:** each region is one building. Walk with arrows/WASD (or click someone), talk with Space/E. 3 trainers, 1 optional elite, merchant, rest fountain and 2 strangers are placed on random slots; the Warden waits behind a gate that opens once all 3 trainers are dueled. You can't leave until the Warden is beaten. Any NPC can be used once.
 - [x] Reward screen: choose 1 of 3 (or skip), with a flip-in reveal.
 - [x] Deck view from the header on every run screen. Deck size enforced: min 8 for removal, max 15 (+relics).
 - [x] Blitz-style shop (3 free picks from 3 cards / relic / remove / upgrade / heal), Rest (heal or upgrade), 6 events.
@@ -265,7 +266,7 @@ Player win rate: trainers ~83%, elites ~56%, Wardens ~41%, boss ~35%. Outliers t
 ## Part 7 — Updates needed to `plan.md`
 
 - Move **shops, rest sites, events, relics** from "Out of Scope" into MVP. They are the core of the Slay the Spire half.
-- Replace "free-roam within region" with "branching node map per region (+ optional town hub)". Free-roam and node maps conflict.
+- Replace the node-based region map with "one walkable building per region, with NPCs to talk to" (done in code).
 - Replace "lose a duel → run ends" with the 3-hearts rule.
 - Record the tie rule (no point, no ability) and the empty-deck loss rule.
 - Remove gold; describe the shop as free picks.

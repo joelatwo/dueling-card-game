@@ -7,7 +7,7 @@ const TITLE := "Thief of Hours"
 const SCENES := {
 	"title": "res://scenes/run/title.tscn",
 	"world": "res://scenes/run/world_map.tscn",
-	"map": "res://scenes/run/region_map.tscn",
+	"map": "res://scenes/run/hall.tscn",
 	"duel": "res://scenes/duel/duel.tscn",
 	"reward": "res://scenes/run/reward.tscn",
 	"shop": "res://scenes/run/shop.tscn",
@@ -119,6 +119,8 @@ func continue_run() -> void:
 		return
 	run = RunState.from_dict(d)
 	quick_duel = false
+	if run.region_id != "" and run.map.is_empty():
+		RunLogic.enter_region(run, run.region_id)  # save from before regions were halls
 	goto("map" if run.region_id != "" else "world")
 
 

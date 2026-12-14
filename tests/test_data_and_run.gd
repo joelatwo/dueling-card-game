@@ -62,34 +62,63 @@ func test_events_and_relics_valid() -> void:
 				check(known.has(str(op.get("type"))), "%s op %s" % [eid, str(op.get("type"))])
 
 
-func test_map_structure() -> void:
-	for seed_value in 30:
-		var m := MapGenerator.generate(RngUtil.make(seed_value), 8)
-		var nodes: Array = m["nodes"]
-		var leaders := nodes.filter(func(n): return n["type"] == "leader")
-		eq(leaders.size(), 1, "one leader")
-		eq(int(leaders[0]["floor"]), 7, "leader on top")
-		# Every node is reachable from floor 0 and every non-leader node has an exit.
-		var reach := {}
-		var frontier := MapGenerator.available(m, -1)
-		while not frontier.is_empty():
-			var id: int = frontier.pop_back()
-			if reach.has(id):
-				continue
-			reach[id] = true
-			frontier.append_array(MapGenerator.available(m, id))
-		eq(reach.size(), nodes.size(), "all nodes reachable (seed %d)" % seed_value)
-		for n in nodes:
-			if n["type"] != "leader":
-				check(not n["next"].is_empty(), "node %d has an exit" % n["id"])
-			if int(n["floor"]) == 0:
-				eq(n["type"], "trainer", "floor 0 trainers")
-		check(nodes.any(func(n): return n["type"] == "shop"), "has shop (seed %d)" % seed_value)
-		check(nodes.any(func(n): return n["type"] == "elite"), "has elite (seed %d)" % seed_value)
+func test_hall_structure() -> void:
+	GameData.ensure_loaded()
+	for rid in GameData.region_order:
+		for seed_value in 15:
+			var m := HallGenerator.generate(RngUtil.make(seed_value), GameData.region(rid))
+			var nodes: Array = m["nodes"]
+			var types := []
+			for n in nodes:
+				types.append(str(n["type"]))
+			eq(types.count("leader"), 1, "one leader")
+			eq(types.count("trainer"), 3, "three trainers")
+			eq(types.count("elite"), 1, "one elite")
+			check(types.has("shop") and types.has("rest") and types.count("event") == 2, "services")
+			var ids := {}
+			var cells := {}
+			for n in nodes:
+				if n.has("trainer"):
+					check(not GameData.trainer(str(n["trainer"])).is_empty(), "trainer %s exists" % n["trainer"])
+					ids[n["trainer"]] = true
+				cells[Vector2i(int(n["x"]), int(n["y"]))] = true
+			eq(ids.size(), 5, "distinct trainers (%s seed %d)" % [rid, seed_value])
+			eq(cells.size(), nodes.size(), "no two NPCs on one tile")
+			# Gate closed: every hall NPC reachable, the Warden is not.
+			var start := HallGenerator.START
+			for n in nodes:
+				var p = HallGenerator.path_to_adjacent(m, start, Vector2i(int(n["x"]), int(n["y"])), [])
+				if str(n["type"]) == "leader":
+					check(p == null, "warden sealed behind gate")
+				else:
+					check(p != null, "%s reachable (%s seed %d)" % [n["name"], rid, seed_value])
+			# Gate opens after the trainers; then the Warden is reachable.
+			var visited := []
+			for n in nodes:
+				if str(n["type"]) == "trainer":
+					check(not HallGenerator.gate_open(m, visited), "gate still sealed")
+					visited.append(int(n["id"]))
+			check(HallGenerator.gate_open(m, visited), "gate open")
+			var leader: Dictionary = nodes.filter(func(n): return str(n["type"]) == "leader")[0]
+			check(HallGenerator.path_to_adjacent(m, start, Vector2i(int(leader["x"]), int(leader["y"])), visited) != null, "warden reachable")
+			check(HallGenerator.available(m, visited).has(int(leader["id"])), "warden available")
 
 
-func test_map_is_deterministic() -> void:
-	eq(JSON.stringify(MapGenerator.generate(RngUtil.make(42))), JSON.stringify(MapGenerator.generate(RngUtil.make(42))))
+func test_hall_is_deterministic() -> void:
+	GameData.ensure_loaded()
+	var region := GameData.region("past")
+	eq(JSON.stringify(HallGenerator.generate(RngUtil.make(42), region)), JSON.stringify(HallGenerator.generate(RngUtil.make(42), region)))
+
+
+func test_hall_prefers_unmet_trainers() -> void:
+	var r := RunState.create(5)
+	RunLogic.enter_region(r, "past")
+	var first := r.fought.duplicate()
+	eq(first.size(), 4, "3 trainers + 1 elite recorded")
+	RunLogic.enter_region(r, "past")
+	var second := r.fought.slice(4)
+	var fresh_trainers := second.filter(func(id): return not first.has(id))
+	check(fresh_trainers.size() >= 2, "second visit meets mostly new faces")
 
 
 func test_run_roundtrip() -> void:

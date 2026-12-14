@@ -19,17 +19,21 @@ const ASCENSION_TEXT := [
 static func enter_region(run: RunState, region_id: String) -> void:
 	var region := GameData.region(region_id)
 	run.region_id = region_id
-	run.map = MapGenerator.generate(run.rng, int(region.get("floors", 8)))
+	run.map = HallGenerator.generate(run.rng, region, run.fought)
+	for n in run.map["nodes"]:
+		if n.has("trainer") and str(n["type"]) != "leader":
+			run.fought.append(str(n["trainer"]))
 	run.current_node = -1
 	run.visited = []
 
 
+## NPCs in the hall that still have something to offer.
 static func available_nodes(run: RunState) -> Array:
-	return MapGenerator.available(run.map, run.current_node)
+	return HallGenerator.available(run.map, run.visited)
 
 
 static func node(run: RunState, id: int) -> Dictionary:
-	return MapGenerator.node_by_id(run.map, id)
+	return HallGenerator.node_by_id(run.map, id)
 
 
 ## Marks a room as done and moves the player onto it. Returns "map", "world" or "final".
@@ -50,6 +54,8 @@ static func complete_node(run: RunState, id: int) -> String:
 
 
 static func trainer_for_node(run: RunState, n: Dictionary) -> String:
+	if n.has("trainer"):
+		return str(n["trainer"])
 	var region := GameData.region(run.region_id)
 	var t := str(n.get("type", "trainer"))
 	if t == "leader":
