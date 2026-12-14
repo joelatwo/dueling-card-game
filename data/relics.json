@@ -1,0 +1,14 @@
+{
+  "relics": [
+    {"id": "cracked_hourglass", "name": "Cracked Hourglass", "icon": "tile_0126", "text": "Start each duel with 1 extra card in hand.", "stats": {"hand_bonus": 1}},
+    {"id": "first_light", "name": "First Light", "icon": "tile_0115", "text": "Your card in the first skirmish of each duel gets +2.", "stats": {"first_bonus": 2}},
+    {"id": "stalemate_seal", "name": "Stalemate Seal", "icon": "tile_0101", "text": "You win ties.", "stats": {"win_ties": true}},
+    {"id": "merchants_ledger", "name": "Merchant's Ledger", "icon": "tile_0089", "text": "Shops give 1 extra free pick.", "stats": {"shop_picks": 1}},
+    {"id": "spare_heart", "name": "Spare Heart", "icon": "tile_0114", "text": "+1 max heart.", "stats": {"max_hearts": 1}},
+    {"id": "slow_sand", "name": "Slow Sand", "icon": "tile_0128", "text": "Enemies start each duel with 1 fewer card in hand.", "stats": {"enemy_hand_minus": 1}},
+    {"id": "whetstone", "name": "Whetstone", "icon": "tile_0117", "text": "When gained, upgrade 2 random cards.", "stats": {"upgrade_random": 2}},
+    {"id": "mirror_shard", "name": "Mirror Shard", "icon": "tile_0102", "text": "Card rewards offer 1 more choice.", "stats": {"reward_choices": 1}},
+    {"id": "deep_satchel", "name": "Deep Satchel", "icon": "tile_0082", "text": "Your deck can hold 3 more cards.", "stats": {"max_deck": 3}},
+    {"id": "warm_hearth", "name": "Warm Hearth", "icon": "tile_0090", "text": "Rest sites restore 1 extra heart.", "stats": {"rest_heal": 1}}
+  ]
+}

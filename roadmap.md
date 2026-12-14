@@ -167,92 +167,98 @@ Each `Effect` is a small class with `apply(state, ctx)`. Write ~15 effect primit
 
 Each phase ends with something playable. Rough effort is for one part-time developer.
 
-### Phase 0 — Stabilize (≈1 week)
-- [ ] Fix bugs 1–12 above (or delete code that Phase 1 replaces).
-- [ ] Commit or discard the in-progress changes to `card_abilities.gd` / `deck.json`.
-- [ ] Remove debug coloring/state labels from cards behind a `DEBUG` flag.
-- [ ] Add a "Duel Over: You Win / You Lose — Restart" panel.
+> **Build status (agent pass, 2026-12-13):** Phases 0–5 are implemented, and most of Phase 6 and part of Phase 7.
+> The old prototype (`scenes/battle`, `scenes/card`, `scenes/deck`, `scenes/hand`, SignalBus) was **replaced** rather than patched; it is still in git history.
+> See "How to run" at the end of this part.
 
-**Done when:** a full duel plays to 3 points with no errors and can be restarted.
+### Phase 0 — Stabilize ✅ (by replacement)
+- [x] Fix bugs 1–12 above. *Deviation: the old battle/card/deck code was deleted and rebuilt on the new core, so each bug is gone by design (derived scores, data-driven abilities, Play button only enabled with a card placed, no re-drag of played cards).*
+- [x] Commit or discard the in-progress changes to `card_abilities.gd` / `deck.json`. *Their 10 cards became the starter deck in `data/cards.json` (now named: Tick, Stalemate, Second Wind, Unwinder, Steady Hand, Sap, Rally, Shift, Erosion, Silence). The brainstorm list fed the ability primitives.*
+- [x] Remove debug coloring/state labels from cards.
+- [x] Add a "Duel Over: You Win / You Lose" panel (Continue routes back into the run).
 
-### Phase 1 — Core refactor (≈2 weeks)
-- [ ] Create `CardData`, `CardInstance`, `DuelState`, `Skirmish`, `DuelRules` as pure logic.
-- [ ] Convert `deck.json` into `CardData` resources (or keep JSON with the new schema + loader).
-- [ ] Rewrite `battle.gd` as `DuelScene` that only calls `DuelRules` and renders events.
-- [ ] Separate `CardView` from data. Hand/row views reuse nodes instead of remove/re-add.
-- [ ] Add gdUnit4 (or GUT) and write tests: compare, tie (no point, no ability), recompute, win threshold, empty-deck loss for either side.
-- [ ] Separate player and NPC deck files.
+### Phase 1 — Core refactor ✅
+- [x] `CardDef`, `CardInstance`, `DuelState`, `SkirmishRecord`, `DuelRules`, `EffectResolver` as pure logic in `core/`.
+- [x] Card data as JSON with the new schema + loader (`data/*.json`, `core/game_data.gd`). *Deviation: JSON instead of `.tres` resources; easier to hand-edit and diff.*
+- [x] `scenes/duel/duel.gd` only calls `DuelRules` and renders state/log.
+- [x] `CardView` separate from data.
+- [x] Tests: a small self-written headless runner (`tests/run_tests.gd`) instead of gdUnit4. 39 tests: rules, effects, data validation, map, run, shop, events, AI.
+- [x] Separate player and NPC decks (trainer decks in `data/trainers.json`).
 
-**Done when:** tests pass headless, and the duel is identical to Phase 0 but driven by the model.
+### Phase 2 — The real duel ✅
+- [x] Simultaneous play: the player places a card face-down; the AI commits without seeing it; both cards flip (reveal animation).
+- [x] Phase banner (Choose / Ready / Resolving / Duel over) + Rules overlay.
+- [x] Effective power shown on every card (green buffed / red debuffed); rewritten skirmishes flash; "inverted" / "rewritten" tags.
+- [x] Point tokens (star + YOU/FOE/TIE) rendered from derived results.
+- [x] NPC AI with profiles `random`, `greedy`, `tactical`, `cautious` (simulates every card against every possible reply).
+- [x] SFX (slash / enemy_attack / block / axe / click) and looping music.
 
-### Phase 2 — The real duel (≈2 weeks)
-- [ ] True simultaneous play: player places face-down, NPC commits face-down, **reveal animation** flips both.
-- [ ] Turn flow + phase banner (Play → Reveal → Resolve → Draw).
-- [ ] Effective vs. base power display; highlight skirmishes whose result changed.
-- [ ] Point tokens rendered from derived results (fixes bug 2 by design).
-- [ ] NPC AI v1: rule-based scoring (play lowest card that still wins; else dump lowest). Profiles: `random`, `greedy`, `tactical`.
-- [ ] Hook up existing SFX (slash/block/axe) and music.
+### Phase 3 — Ability engine + card set ✅ (targeting UI deferred)
+- [x] Triggers `Lose` (default), `Win`, `Reveal`; optional conditions (`won_prev`, `lost_prev`, `behind`, `ahead`); resolution order documented in `core/duel_rules.gd`.
+- [x] Effect primitives: `modify_power`, `set_power`, `reset_power`, `swap_power`, `set_result`, `invert`, `draw`, `mill`, `discard`, `modify_threshold`, `win_ties`, `negate_next`, `hand_power`, `copy_opponent`, `win_duel`, `delayed`. Targets: `this`, `prev`, `next`, `best`, `all_past`, `all`.
+- [ ] Targeting UI. *Deviation: "any skirmish" effects **auto-target** the skirmish that helps the owner most (`EffectResolver.best_target`). A manual targeting UI is still open.*
+- [x] Ability text auto-generated from data (`core/card_text.gd`).
+- [x] **74 cards**: 10 starters, 8 neutral, ~14 per region × 4, 2 boss cards.
+- [x] AI simulates candidate plays through `DuelRules`.
+- [x] Bot-vs-bot balance script: `tests/balance_sim.gd`.
+- *Added rule:* `Reveal:` abilities trigger before the comparison (a few cards only). Lose/Win still follow the locked rule (loser triggers; ties trigger nothing).
+- *Added rule:* drawing for yourself via an ability is optional (stops at an empty deck); forcing your **opponent** to draw, and the end-of-skirmish draw, can deck a side out.
 
-**Done when:** a duel feels like a game: hidden choice, dramatic reveal, readable history.
+### Phase 4 — Run loop: vertical slice ✅
+- [x] `Game` autoload (run, meta, saving, scene flow), seeded RNG everywhere (`RngUtil`).
+- [x] Title → New Run → starter deck (also Continue, Quick Duel, How to Play, Album).
+- [x] `MapGenerator`: 8 floors, branching, non-crossing paths; floor 0 trainers, rest before the Warden; at least one shop and elite.
+- [x] Reward screen: choose 1 of 3 (or skip), with a flip-in reveal.
+- [x] Deck view from the header on every run screen. Deck size enforced: min 8 for removal, max 15 (+relics).
+- [x] Blitz-style shop (3 free picks from 3 cards / relic / remove / upgrade / heal), Rest (heal or upgrade), 6 events.
+- [x] 10 relics.
+- [x] Hearts (3), losing a duel costs 1; losing to a Warden or the boss means retrying it; run-over and victory screens.
+- [x] Save/continue run (`user://run_save.json`, saved after every room).
 
-### Phase 3 — Ability engine + first card set (≈3–4 weeks)
-- [ ] Implement trigger system and resolution order from Part 2.
-- [ ] Implement effect primitives: `modify_power`, `set_power`, `swap_power`, `set_result`, `void_skirmish`, `draw`, `discard`, `mill`, `return_to_hand`, `copy_ability`, `negate_next_ability`, `modify_threshold`, `invert_compare`, `delayed(n, effect)`, `win_ties`.
-- [ ] Targeting UI for "choose a skirmish/card" (use the existing `AIMING` card state).
-- [ ] Ability text auto-generated from data (avoids text/logic mismatch).
-- [ ] Design and implement **~30 cards**: 10 neutral starters + 20 for Region 1 (The Echoing Past). Use the brainstorm list in `card_abilities.gd` as the source.
-- [ ] AI v2: simulate each candidate card through `DuelRules` (cheap because it's pure) and pick the best.
-- [ ] Headless "bot vs bot" simulation script to find broken cards.
+### Phase 5 — World & handheld-RPG feel ✅ (town hub not done)
+- [x] World map with 4 regions in any order; each conquered region gives every later enemy +2 upgraded cards.
+- [x] Trainer data: name, title, pixel portrait, intro/defeat/victory lines, deck, AI profile.
+- [x] Typewriter dialogue box.
+- [x] Duel intro via dialogue + "Duel!" banner.
+- [x] Reward reveal animation. *Simplified: cards flip in one by one; no separate booster object.*
+- [x] Card Album (persistent across runs, `user://meta.json`).
+- [ ] Walkable town hub (optional) – not done.
 
-**Done when:** a duel with Region 1 cards produces real past-rewriting turnarounds, and the AI uses them competently.
+### Phase 6 — Content expansion (mostly ✅)
+- [x] Regions 2–4 with cards, 4 trainers + 2 elites + 1 Warden each.
+- [x] Wardens with signatures (Inverted Age: whole duel inverted; Future: wins ties; Past: extra hand card).
+- [x] Final boss (Aeon, first to 4, 12 hand-picked rares + 2 boss cards). *Not multi-phase yet.*
+- [ ] ~25 relics / ~15 events: currently 10 relics, 6 events.
+- [x] Card upgrades for every card (default +1 power; some cards have custom upgrades).
+- [x] First balance pass with `tests/balance_sim.gd` (see notes below). Human playtesting still needed.
 
-### Phase 4 — Run loop: vertical slice (≈3–4 weeks)
-- [ ] `GameState` autoload, `SceneRouter`, seeded RNG.
-- [ ] Title screen → New Run → starter deck.
-- [ ] `MapGenerator`: branching node map for **one region** (Trainer / Elite / Rest / Shop / Event / Leader).
-- [ ] Reward screen: choose 1 of 3 cards (or skip).
-- [ ] Deck editor / deck view between nodes (enforce 10–15).
-- [ ] Blitz-style shop (N free picks from a generated spread), Rest (restore a heart or upgrade a card), 3 events.
-- [ ] 5 relics.
-- [ ] Hearts display (3 max) and run-over / victory screens.
-- [ ] Save/continue run.
+### Phase 7 — Meta-progression & polish (partial)
+- [x] Ascension 1–5, unlocked one at a time by winning (selector on the title screen).
+- [ ] Unlocks / album rewards.
+- [ ] Multiple starter decks / villains.
+- [ ] Art pass. *Cards use the existing 16x16 tiles as art and the pixel font.*
+- [~] Settings: music toggle only.
+- [ ] Export builds.
 
-**Milestone — Vertical Slice:** one region, start to finish, ~20–30 minutes, replayable with different maps and rewards. **Playtest heavily here before building more content.**
+### How to run
+- **Play:** open the project in Godot 4.6 and press Play (main scene `res://scenes/run/title.tscn`).
+- **Tests:** `godot --headless --path . --script res://tests/run_tests.gd` (exit code = number of failures).
+- **Balance report:** `godot --headless --path . --script res://tests/balance_sim.gd -- 40 0 progress` (duels per trainer, regions cleared, model a mid-run deck).
+- **Autopilot (plays a whole run through the real UI):** `godot --headless --path . -- --autopilot --seed=7`. Add `--shots=DIR` (and drop `--headless`) to save a screenshot of every screen.
+- **Preview a screen:** `godot --path . -- --preview=shop` (event, shop, rest, reward, duel, map, world, run_end).
 
-### Phase 5 — World & Game Boy feel (≈2–3 weeks)
-- [ ] World map with 4 region nodes (order free; difficulty scales with regions cleared).
-- [ ] Trainer data: name, pixel portrait, pre-/post-duel dialogue, deck list, AI profile.
-- [ ] Dialogue box (typewriter text, pixel font `pixel_rpg.ttf` already in assets).
-- [ ] Duel intro screen ("Trainer X wants to duel!" style, with your own wording).
-- [ ] Booster pack opening animation as a reward (rare card reveal).
-- [ ] Card **Album**: persistent record of every card discovered.
-- [ ] Optional: small walkable town hub per region instead of a menu (GB flavor). Keep the node map for paths.
-
-### Phase 6 — Content expansion (≈6–8 weeks)
-- [ ] Regions 2–4 (Future, Fracture, Inverted): ~20 cards each, 3 trainers + 1 elite + 1 leader each, 3–4 events each, region relics.
-- [ ] Leaders with signature mechanics (e.g. Inverted Age leader: low-wins rule for the whole duel).
-- [ ] Final Boss: multi-phase duel that combines all four mechanics.
-- [ ] ~25 relics total, ~15 events total.
-- [ ] Card upgrades for every card.
-- [ ] Balance pass using bot simulations + playtests.
-
-### Phase 7 — Meta-progression & polish (≈4 weeks)
-- [ ] Ascension levels (stacking difficulty modifiers).
-- [ ] Unlocks: new cards enter pools after milestones; album completion rewards.
-- [ ] Multiple starter decks / villain characters (Slay the Spire-style characters).
-- [ ] Art pass (card frames, per-region palettes), VFX, screen shake, card juice.
-- [ ] Settings (audio, text speed), controller support, tutorial duel.
-- [ ] Export builds and a store page (if desired).
+### Balance notes (tactical AI on both sides, mid-run decks, 40 duels per trainer)
+Player win rate: trainers ~83%, elites ~56%, Wardens ~41%, boss ~35%. Outliers to look at: Future trainers are easy (~85–95%), and the Fracture and Inverted Wardens are hard (~20–30%). Autopilot full runs: roughly 1 in 6 wins, about half reach region 3+. Humans will play differently: tune from playtests.
 
 ---
 
-## Part 6 — Suggested order of the next 5 sessions
+## Part 6 — Suggested next sessions (updated after the build pass)
 
-1. Fix bugs 1, 4, 5 (scores, ability crash, play button) → duel ends correctly.
-2. Add end-of-duel panel + restart; clean debug visuals; commit.
-3. Create `CardData` / `DuelState` / `DuelRules` and move compare + recompute + scoring into them.
-4. Install gdUnit4; write the first 6 rules tests.
-5. Point `battle.gd` at the new model; delete the dead methods.
+1. Playtest a full run by hand; note confusing moments in the duel UI.
+2. Manual targeting for "any skirmish" abilities (currently auto-targeted).
+3. Balance: Future region up, Fracture/Inverted Wardens down; tune using `tests/balance_sim.gd`.
+4. More relics/events (target ~25 / ~15) and a multi-phase final boss.
+5. Card art pass (replace tile icons) and an export preset.
 
 ---
 

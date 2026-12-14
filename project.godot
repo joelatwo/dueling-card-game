@@ -11,12 +11,13 @@ config_version=5
 [application]
 
 config/name="Dueling Card Game"
-run/main_scene="uid://cr510ot20d3nx"
+run/main_scene="res://scenes/run/title.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 
 [autoload]
 
-SignalBus="*uid://ddu6e5x4tt3ll"
+Game="*res://scenes/autoload/game.gd"
+Audio="*res://scenes/autoload/audio.gd"
 
 [display]
 
@@ -32,7 +33,7 @@ project/assembly_name="Dueling Card Game"
 
 [gui]
 
-theme/custom_font="uid://qi6fygdt3lhw"
+theme/custom_font="res://assets/pixel_rpg.ttf"
 
 [input]
 
