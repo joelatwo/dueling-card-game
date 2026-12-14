@@ -1,0 +1,20 @@
+{
+  "config": {
+    "starter_deck": ["tick", "stalemate", "second_wind", "unwinder", "steady_hand", "sap", "rally", "shift", "erosion", "silence"],
+    "final_boss": "aeon"
+  },
+  "regions": [
+    {"id": "past", "name": "The Echoing Past", "color": "#8a7ad6", "icon": "tile_0100", "floors": 8,
+     "blurb": "Retroactive magic. Cards here rewrite skirmishes that already happened.",
+     "trainers": ["past_t1", "past_t2", "past_t3", "past_t4"], "elites": ["past_e1", "past_e2"], "leader": "past_leader"},
+    {"id": "future", "name": "The Unwritten Future", "color": "#4fb3d9", "icon": "tile_0084", "floors": 8,
+     "blurb": "Foresight and traps. Cards here set up effects for skirmishes yet to come.",
+     "trainers": ["future_t1", "future_t2", "future_t3", "future_t4"], "elites": ["future_e1", "future_e2"], "leader": "future_leader"},
+    {"id": "fracture", "name": "The Fracture Zone", "color": "#e0694f", "icon": "tile_0118", "floors": 8,
+     "blurb": "Raw power. Cards here inflate and shatter power values.",
+     "trainers": ["fracture_t1", "fracture_t2", "fracture_t3", "fracture_t4"], "elites": ["fracture_e1", "fracture_e2"], "leader": "fracture_leader"},
+    {"id": "inverted", "name": "The Inverted Age", "color": "#72c27d", "icon": "tile_0121", "floors": 8,
+     "blurb": "Everything upside down. Here the lowest power can win.",
+     "trainers": ["inverted_t1", "inverted_t2", "inverted_t3", "inverted_t4"], "elites": ["inverted_e1", "inverted_e2"], "leader": "inverted_leader"}
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "events": [
+    {"id": "hourglass", "title": "The Cracked Hourglass", "portrait": "tile_0126",
+     "text": "Half-buried in the dust lies an hourglass whose sand flows upward. Touching it makes your fingers ache with borrowed years.",
+     "choices": [
+       {"label": "Turn it over (lose 1 heart, upgrade 2 random cards)", "requires": {"hearts_gt": 1, "upgradable": true},
+        "ops": [{"type": "damage", "n": 1}, {"type": "upgrade_random", "n": 2}]},
+       {"label": "Take one grain (upgrade 1 random card)", "requires": {"upgradable": true},
+        "ops": [{"type": "upgrade_random", "n": 1}]},
+       {"label": "Leave it", "ops": [{"type": "nothing", "text": "The sand keeps falling up."}]}
+     ]},
+    {"id": "stranger", "title": "A Familiar Stranger", "portrait": "tile_0111",
+     "text": "A hooded traveler blocks the path. When they lower the hood, they are wearing your face, only older.",
+     "choices": [
+       {"label": "Trade a memory (remove a card)", "requires": {"can_remove": true},
+        "ops": [{"type": "remove_choose"}]},
+       {"label": "Ask for advice (gain a random uncommon card)", "requires": {"deck_space": true},
+        "ops": [{"type": "add_card", "rarity": "uncommon"}]},
+       {"label": "Walk past", "ops": [{"type": "nothing", "text": "You do not look back. Neither do they."}]}
+     ]},
+    {"id": "shrine", "title": "Shrine of Hours", "portrait": "tile_0101",
+     "text": "A quiet shrine of stopped clocks. Offerings of broken watches are piled at its base.",
+     "choices": [
+       {"label": "Pray (recover 1 heart)", "ops": [{"type": "heal", "n": 1}]},
+       {"label": "Leave an offering (remove a card, gain a relic)", "requires": {"can_remove": true},
+        "ops": [{"type": "remove_choose"}, {"type": "relic"}]}
+     ]},
+    {"id": "unwritten_page", "title": "The Unwritten Page", "portrait": "tile_0129",
+     "text": "A single blank page hangs in the air. A quill floats beside it, already wet with ink.",
+     "choices": [
+       {"label": "Write your name (lose 1 heart, gain a random rare card)", "requires": {"hearts_gt": 1, "deck_space": true},
+        "ops": [{"type": "damage", "n": 1}, {"type": "add_card", "rarity": "rare"}]},
+       {"label": "Fold it away (upgrade a card)", "requires": {"upgradable": true},
+        "ops": [{"type": "upgrade_choose"}]},
+       {"label": "Leave it blank", "ops": [{"type": "nothing", "text": "Some stories are better unwritten."}]}
+     ]},
+    {"id": "time_thief", "title": "The Time Thief", "portrait": "tile_0123",
+     "text": "A small grey creature darts past clutching a glowing pocket watch. It stops, looks at you, and grins.",
+     "choices": [
+       {"label": "Chase it (50%: gain a relic, otherwise lose 1 heart)", "requires": {"hearts_gt": 1},
+        "ops": [{"type": "gamble", "chance": 0.5, "win_text": "You corner it and pry the treasure loose!", "lose_text": "It bites you and vanishes into last Tuesday.",
+                 "win": [{"type": "relic"}], "lose": [{"type": "damage", "n": 1}]}]},
+       {"label": "Let it go", "ops": [{"type": "nothing", "text": "It tips an imaginary hat and is gone."}]}
+     ]},
+    {"id": "echoing_well", "title": "The Echoing Well", "portrait": "tile_0082",
+     "text": "Whatever you drop into this well comes back up changed.",
+     "choices": [
+       {"label": "Drop a card in (remove a card, then upgrade a card)", "requires": {"can_remove": true, "upgradable": true},
+        "ops": [{"type": "remove_choose"}, {"type": "upgrade_choose"}]},
+       {"label": "Drink (recover 1 heart)", "ops": [{"type": "heal", "n": 1}]}
+     ]}
+  ]
+}

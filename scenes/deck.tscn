@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://b5hhmx55jw5fd"]
-
-[ext_resource type="Script" uid="uid://bu70p17h7vywo" path="res://scenes/deck/deck.gd" id="1_sdhao"]
-
-[node name="Deck" type="Node2D" unique_id=180238213]
-script = ExtResource("1_sdhao")
