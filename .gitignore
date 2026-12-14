@@ -35,3 +35,6 @@ $RECYCLE.BIN/
 # Linux
 *~
 .nfs*
+
+# Claude Code worktrees
+.claude/worktrees/
